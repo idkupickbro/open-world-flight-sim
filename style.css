@@ -1,0 +1,165 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Courier New', monospace;
+    background: #0a0e27;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    color: #00FF00;
+    overflow: hidden;
+}
+
+.container {
+    position: relative;
+    display: flex;
+    gap: 20px;
+}
+
+canvas {
+    border: 3px solid #00FF00;
+    background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 50%, #90EE90 100%);
+    box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+    display: block;
+}
+
+.ui-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 250px;
+}
+
+.hud, .stats {
+    border: 2px solid #00FF00;
+    background: rgba(0, 20, 40, 0.8);
+    padding: 15px;
+    box-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
+}
+
+.hud-item, .stat-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(0, 255, 0, 0.2);
+    font-size: 14px;
+}
+
+.hud-item:last-child, .stat-item:last-child {
+    border-bottom: none;
+}
+
+.label {
+    font-weight: bold;
+    color: #00FF00;
+}
+
+.value {
+    color: #FFD700;
+    font-weight: bold;
+}
+
+.menu, .crash-screen {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(10, 14, 39, 0.95);
+    border: 3px solid #00FF00;
+    padding: 40px;
+    border-radius: 10px;
+    text-align: center;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    max-width: 500px;
+    box-shadow: 0 0 30px rgba(0, 255, 0, 0.4);
+}
+
+.menu h1, .crash-screen h1 {
+    font-size: 48px;
+    color: #00FF00;
+    text-shadow: 0 0 10px #00FF00;
+    margin-bottom: 20px;
+}
+
+.instructions {
+    text-align: left;
+    font-size: 14px;
+    color: #ddd;
+    line-height: 1.8;
+}
+
+.instructions p {
+    margin: 8px 0;
+}
+
+.crash-stats {
+    background: rgba(0, 0, 0, 0.5);
+    padding: 20px;
+    border-radius: 5px;
+    text-align: left;
+    margin: 20px 0;
+    min-width: 350px;
+}
+
+.crash-stat {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(0, 255, 0, 0.2);
+    font-size: 16px;
+    color: #ddd;
+}
+
+.crash-stat .value {
+    color: #FFD700;
+    font-weight: bold;
+}
+
+.crash-stat:last-child {
+    border-bottom: none;
+}
+
+button {
+    background: linear-gradient(135deg, #00FF00 0%, #00CC00 100%);
+    color: #000;
+    border: 2px solid #00FF00;
+    padding: 15px 40px;
+    font-size: 18px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: bold;
+    font-family: 'Courier New', monospace;
+    text-transform: uppercase;
+}
+
+button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(0, 255, 0, 0.6);
+    background: linear-gradient(135deg, #00FF00 0%, #00DD00 100%);
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+.menu.hidden, .crash-screen.hidden {
+    display: none;
+}
+
+/* Crosshair for flight reference */
+.crosshair {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+}

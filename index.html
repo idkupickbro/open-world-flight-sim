@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open World Flight Simulator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <canvas id="gameCanvas" width="1200" height="800"></canvas>
+        <div class="ui-panel">
+            <div class="hud">
+                <div class="hud-item">
+                    <span class="label">ALTITUDE:</span>
+                    <span class="value" id="altitude">5000 ft</span>
+                </div>
+                <div class="hud-item">
+                    <span class="label">SPEED:</span>
+                    <span class="value" id="speed">0 mph</span>
+                </div>
+                <div class="hud-item">
+                    <span class="label">FUEL:</span>
+                    <span class="value" id="fuel">100%</span>
+                </div>
+                <div class="hud-item">
+                    <span class="label">DAMAGE:</span>
+                    <span class="value" id="damage">0%</span>
+                </div>
+            </div>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="label">FLIGHT TIME:</span>
+                    <span class="value" id="flightTime">0s</span>
+                </div>
+                <div class="stat-item">
+                    <span class="label">MAX HEIGHT:</span>
+                    <span class="value" id="maxHeight">5000 ft</span>
+                </div>
+                <div class="stat-item">
+                    <span class="label">TOTAL SCORE:</span>
+                    <span class="value" id="totalScore">0</span>
+                </div>
+            </div>
+        </div>
+        <div class="menu" id="menu">
+            <h1>Open World Flight Simulator</h1>
+            <div class="instructions">
+                <p><strong>Controls:</strong></p>
+                <p>↑↓ or W/S - Pitch Up/Down</p>
+                <p>←→ or A/D - Roll Left/Right</p>
+                <p>SPACE - Throttle Up</p>
+                <p>SHIFT - Throttle Down</p>
+                <p>R - Reset</p>
+                <p style="margin-top: 20px;"><strong>Scoring:</strong></p>
+                <p>Earn points by flying longer and higher</p>
+                <p>Crash scoring multiplier based on speed & impact force</p>
+                <p>More damage = higher crash bonus!</p>
+            </div>
+            <button id="startBtn">Start Flight</button>
+        </div>
+        <div class="crash-screen" id="crashScreen">
+            <h1>🛩️ CRASH DETECTED</h1>
+            <div class="crash-stats">
+                <div class="crash-stat">
+                    <span>Impact Speed:</span>
+                    <span class="value" id="impactSpeed">0 mph</span>
+                </div>
+                <div class="crash-stat">
+                    <span>Fall Duration:</span>
+                    <span class="value" id="fallDuration">0s</span>
+                </div>
+                <div class="crash-stat">
+                    <span>Flight Duration:</span>
+                    <span class="value" id="crashFlightTime">0s</span>
+                </div>
+                <div class="crash-stat">
+                    <span>Damage Taken:</span>
+                    <span class="value" id="crashDamage">0%</span>
+                </div>
+                <div class="crash-stat" style="border-top: 2px solid #FFD700; margin-top: 15px; padding-top: 15px;">
+                    <span style="font-size: 24px; font-weight: bold;">CRASH BONUS:</span>
+                    <span class="value" id="crashBonus" style="font-size: 28px; color: #FF4444;">0</span>
+                </div>
+            </div>
+            <button id="restartBtn">Fly Again</button>
+        </div>
+    </div>
+    <script src="game.js"></script>
+</body>
+</html>
