@@ -8,7 +8,7 @@
 </head>
 <body>
     <div class="container">
-        <canvas id="gameCanvas" width="1200" height="800"></canvas>
+        <canvas id="gameCanvas" width="1400" height="900"></canvas>
         <div class="ui-panel">
             <div class="hud">
                 <div class="hud-item">
@@ -43,21 +43,16 @@
                 </div>
             </div>
         </div>
-        <div class="menu" id="menu">
-            <h1>Open World Flight Simulator</h1>
-            <div class="instructions">
-                <p><strong>Controls:</strong></p>
-                <p>↑↓ or W/S - Pitch Up/Down</p>
-                <p>←→ or A/D - Roll Left/Right</p>
+        <div class="start-menu" id="startMenu">
+            <div class="instructions-box">
+                <h3>CONTROLS</h3>
+                <p>⬆️⬇️ or W/S - Pitch</p>
+                <p>⬅️➡️ or A/D - Roll</p>
                 <p>SPACE - Throttle Up</p>
                 <p>SHIFT - Throttle Down</p>
                 <p>R - Reset</p>
-                <p style="margin-top: 20px;"><strong>Scoring:</strong></p>
-                <p>Earn points by flying longer and higher</p>
-                <p>Crash scoring multiplier based on speed & impact force</p>
-                <p>More damage = higher crash bonus!</p>
             </div>
-            <button id="startBtn">Start Flight</button>
+            <button id="startBtn" class="start-button">START FLIGHT</button>
         </div>
         <div class="crash-screen" id="crashScreen">
             <h1>🛩️ CRASH DETECTED</h1>
@@ -83,7 +78,7 @@
                     <span class="value" id="crashBonus" style="font-size: 28px; color: #FF4444;">0</span>
                 </div>
             </div>
-            <button id="restartBtn">Fly Again</button>
+            <button id="restartBtn">FLY AGAIN</button>
         </div>
     </div>
     <script src="game.js"></script>
