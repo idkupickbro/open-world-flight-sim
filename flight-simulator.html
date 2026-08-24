@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open World Flight Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0e27;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #00FF00;
+            overflow: hidden;
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        canvas {
+            border: 3px solid #00FF00;
+            background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 50%, #90EE90 100%);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+            display: block;
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .ui-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 250px;
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        .hud, .stats {
+            border: 2px solid #00FF00;
+            background: rgba(0, 20, 40, 0.95);
+            padding: 15px;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
+        }
+
+        .hud-item, .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 255, 0, 0.2);
+            font-size: 14px;
+        }
+
+        .hud-item:last-child, .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .label {
+            font-weight: bold;
+            color: #00FF00;
+        }
+
+        .value {
+            color: #FFD700;
+            font-weight: bold;
+        }
+
+        .start-menu {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: rgba(10, 14, 39, 0.98);
+            border: 3px solid #00FF00;
+            padding: 25px;
+            border-radius: 10px;
+            z-index: 100;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.4);
+            max-width: 280px;
+        }
+
+        .instructions-box {
+            text-align: left;
+            font-size: 13px;
+            color: #ddd;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .instructions-box h3 {
+            color: #00FF00;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-size: 14px;
+            text-shadow: 0 0 5px #00FF00;
+        }
+
+        .instructions-box p {
+            margin: 6px 0;
+        }
+
+        .start-button {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #00FF00 0%, #00CC00 100%);
+            color: #000;
+            border: 2px solid #00FF00;
+            padding: 20px 60px;
+            font-size: 28px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+            z-index: 99;
+            box-shadow: 0 0 40px rgba(0, 255, 0, 0.6);
+            pointer-events: auto;
+        }
+
+        .start-button:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 0 0 60px rgba(0, 255, 0, 0.8);
+        }
+
+        .start-button:active {
+            transform: translate(-50%, -50%) scale(0.95);
+        }
+
+        .crash-screen {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(10, 14, 39, 0.98);
+            border: 3px solid #FF4444;
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            max-width: 500px;
+            box-shadow: 0 0 30px rgba(255, 68, 68, 0.6);
+        }
+
+        .crash-screen h1 {
+            font-size: 48px;
+            color: #FF4444;
+            text-shadow: 0 0 10px #FF4444;
+            margin-bottom: 20px;
+        }
+
+        .crash-stats {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 5px;
+            text-align: left;
+            margin: 20px 0;
+            min-width: 350px;
+        }
+
+        .crash-stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 68, 68, 0.2);
+            font-size: 16px;
+            color: #ddd;
+        }
+
+        .crash-stat .value {
+            color: #FFD700;
+            font-weight: bold;
+        }
+
+        .crash-stat:last-child {
+            border-bottom: none;
+        }
+
+        button {
+            background: linear-gradient(135deg, #00FF00 0%, #00CC00 100%);
+            color: #000;
+            border: 2px solid #00FF00;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+            pointer-events: auto;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.6);
+            background: linear-gradient(135deg, #00FF00 0%, #00DD00 100%);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .start-menu.hidden, .crash-screen.hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <canvas id="gameCanvas" width="1400" height="900"></canvas>
+        <div class="ui-panel">
+            <div class="hud">
+                <div class="hud-item">
+                    <span class="label">ALTITUDE:</span>
+                    <span class="value" id="altitude">5000 ft</span>
+                </div>
+                <div class="hud-item">
+                    <span class="label">SPEED:</span>
+                    <span class="value" id="speed">0 mph</span>
+                </div>
+                <div class="hud-item">
+                    <span class="label">FUEL:</span>
+                    <span class="value" id="fuel">100%</span>
+                </div>
+                <div class="hud-item">
+                    <span class="label">DAMAGE:</span>
+                    <span class="value" id="damage">0%</span>
+                </div>
+            </div>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="label">FLIGHT TIME:</span>
+                    <span class="value" id="flightTime">0s</span>
+                </div>
+                <div class="stat-item">
+                    <span class="label">MAX HEIGHT:</span>
+                    <span class="value" id="maxHeight">5000 ft</span>
+                </div>
+                <div class="stat-item">
+                    <span class="label">TOTAL SCORE:</span>
+                    <span class="value" id="totalScore">0</span>
+                </div>
+            </div>
+        </div>
+        <div class="start-menu" id="startMenu">
+            <div class="instructions-box">
+                <h3>CONTROLS</h3>
+                <p>⬆️⬇️ or W/S - Pitch</p>
+                <p>⬅️➡️ or A/D - Roll</p>
+                <p>SPACE - Throttle Up</p>
+                <p>SHIFT - Throttle Down</p>
+                <p>R - Reset</p>
+            </div>
+            <button id="startBtn" class="start-button">START FLIGHT</button>
+        </div>
+        <div class="crash-screen" id="crashScreen">
+            <h1>🛩️ CRASH DETECTED</h1>
+            <div class="crash-stats">
+                <div class="crash-stat">
+                    <span>Impact Speed:</span>
+                    <span class="value" id="impactSpeed">0 mph</span>
+                </div>
+                <div class="crash-stat">
+                    <span>Fall Duration:</span>
+                    <span class="value" id="fallDuration">0s</span>
+                </div>
+                <div class="crash-stat">
+                    <span>Flight Duration:</span>
+                    <span class="value" id="crashFlightTime">0s</span>
+                </div>
+                <div class="crash-stat">
+                    <span>Damage Taken:</span>
+                    <span class="value" id="crashDamage">0%</span>
+                </div>
+                <div class="crash-stat" style="border-top: 2px solid #FFD700; margin-top: 15px; padding-top: 15px;">
+                    <span style="font-size: 24px; font-weight: bold;">CRASH BONUS:</span>
+                    <span class="value" id="crashBonus" style="font-size: 28px; color: #FF4444;">0</span>
+                </div>
+            </div>
+            <button id="restartBtn">FLY AGAIN</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const startMenu = document.getElementById('startMenu');
+        const crashScreen = document.getElementById('crashScreen');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+
+        const altitudeDisplay = document.getElementById('altitude');
+        const speedDisplay = document.getElementById('speed');
+        const fuelDisplay = document.getElementById('fuel');
+        const damageDisplay = document.getElementById('damage');
+        const flightTimeDisplay = document.getElementById('flightTime');
+        const maxHeightDisplay = document.getElementById('maxHeight');
+        const totalScoreDisplay = document.getElementById('totalScore');
+
+        const GAME_STATE = {
+            MENU: 'menu',
+            FLYING: 'flying',
+            CRASHED: 'crashed'
+        };
+
+        let gameState = GAME_STATE.MENU;
+
+        const GROUND_LEVEL = 700;
+        const MAX_ALTITUDE = 20000;
+        const WORLD_SIZE = 5000;
+
+        const aircraft = {
+            x: WORLD_SIZE / 2,
+            y: 150,
+            altitude: 5000,
+            velocityX: 0,
+            velocityY: 0,
+            velocityZ: 0,
+            pitch: 0,
+            roll: 0,
+            yaw: 0,
+            throttle: 0.3,
+            fuel: 100,
+            damage: 0,
+            width: 40,
+            height: 20
+        };
+
+        let flightStartTime = 0;
+        let flightDuration = 0;
+        let maxAltitude = 5000;
+        let maxSpeed = 0;
+        let fallStartAltitude = 0;
+        let fallStartTime = 0;
+        let crashImpactSpeed = 0;
+        let totalScore = 0;
+
+        const keys = {};
+
+        window.addEventListener('keydown', (e) => {
+            keys[e.key.toLowerCase()] = true;
+            if (e.key === ' ') e.preventDefault();
+            if (e.key === 'r' || e.key === 'R') {
+                if (gameState === GAME_STATE.CRASHED) restartFlight();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys[e.key.toLowerCase()] = false;
+        });
+
+        function drawAircraft() {
+            ctx.save();
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            
+            ctx.rotate(aircraft.roll);
+            ctx.rotate(aircraft.pitch * 0.1);
+            
+            ctx.fillStyle = '#FF6600';
+            ctx.fillRect(-aircraft.width / 2, -aircraft.height / 2, aircraft.width, aircraft.height);
+            
+            ctx.fillStyle = '#FF8800';
+            ctx.fillRect(-35, -5, 70, 10);
+            
+            ctx.fillStyle = '#FF5500';
+            ctx.fillRect(-aircraft.width / 2 - 10, -3, 10, 6);
+            
+            ctx.fillStyle = '#FFD700';
+            ctx.beginPath();
+            ctx.arc(0, -aircraft.height / 2 - 3, 4, 0, Math.PI * 2);
+            ctx.fill();
+            
+            if (aircraft.damage > 30) {
+                ctx.strokeStyle = '#FF0000';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-10, 0);
+                ctx.lineTo(-15, 5);
+                ctx.lineTo(-20, 2);
+                ctx.stroke();
+            }
+            
+            ctx.restore();
+        }
+
+        function drawWorld() {
+            const scale = 50;
+            const offsetX = (aircraft.x % WORLD_SIZE) * scale;
+            const offsetY = canvas.height - GROUND_LEVEL;
+            
+            ctx.fillStyle = '#228B22';
+            ctx.fillRect(0, offsetY, canvas.width, canvas.height - offsetY);
+            
+            ctx.strokeStyle = 'rgba(100, 200, 100, 0.3)';
+            ctx.lineWidth = 1;
+            for (let i = -WORLD_SIZE; i < WORLD_SIZE; i += 500) {
+                const px = (i - aircraft.x + WORLD_SIZE / 2) * (scale / 500) + canvas.width / 2;
+                if (px > 0 && px < canvas.width) {
+                    ctx.beginPath();
+                    ctx.moveTo(px, 0);
+                    ctx.lineTo(px, canvas.height);
+                    ctx.stroke();
+                }
+            }
+            
+            if (aircraft.altitude < 15000) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+                const cloudY = (15000 - aircraft.altitude) * (canvas.height / MAX_ALTITUDE);
+                for (let i = 0; i < 10; i++) {
+                    ctx.beginPath();
+                    ctx.arc(canvas.width / 2 + (i - 4.5) * 100, cloudY, 30, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function updateFlightPhysics() {
+            if (keys[' ']) aircraft.throttle = Math.min(aircraft.throttle + 0.05, 1.0);
+            if (keys['shift']) aircraft.throttle = Math.max(aircraft.throttle - 0.05, 0);
+            
+            if (keys['w'] || keys['arrowup']) aircraft.pitch = Math.min(aircraft.pitch + 0.1, 1.5);
+            if (keys['s'] || keys['arrowdown']) aircraft.pitch = Math.max(aircraft.pitch - 0.1, -1.5);
+            
+            if (keys['a'] || keys['arrowleft']) aircraft.roll = Math.min(aircraft.roll + 0.1, 1.0);
+            if (keys['d'] || keys['arrowright']) aircraft.roll = Math.max(aircraft.roll - 0.1, -1.0);
+            
+            aircraft.pitch *= 0.95;
+            aircraft.roll *= 0.92;
+            
+            const thrust = aircraft.throttle * 8;
+            const gravity = 0.4;
+            
+            const speed = Math.sqrt(aircraft.velocityX ** 2 + aircraft.velocityY ** 2);
+            const lift = (aircraft.pitch * speed * 0.02) - gravity;
+            
+            const drag = speed * 0.02;
+            
+            aircraft.velocityZ += lift - drag;
+            aircraft.velocityZ = Math.max(aircraft.velocityZ, -15);
+            
+            aircraft.velocityX = thrust * Math.cos(aircraft.roll);
+            aircraft.velocityY = thrust * Math.sin(aircraft.roll) * 0.5;
+            
+            aircraft.altitude += aircraft.velocityZ;
+            
+            aircraft.x += aircraft.velocityX;
+            aircraft.y += aircraft.velocityY;
+            
+            if (aircraft.x > WORLD_SIZE) aircraft.x = 0;
+            if (aircraft.x < 0) aircraft.x = WORLD_SIZE;
+            
+            aircraft.fuel = Math.max(aircraft.fuel - aircraft.throttle * 0.05, 0);
+            if (aircraft.fuel <= 0) aircraft.throttle = 0;
+            
+            if (aircraft.altitude > maxAltitude) maxAltitude = aircraft.altitude;
+            if (speed > maxSpeed) maxSpeed = speed;
+        }
+
+        function calculateCrashScore() {
+            const flightDuration = (Date.now() - flightStartTime) / 1000;
+            const currentSpeed = Math.sqrt(aircraft.velocityX ** 2 + aircraft.velocityY ** 2 + aircraft.velocityZ ** 2);
+            const fallDuration = (fallStartTime !== 0 ? (Date.now() - fallStartTime) / 1000 : 0);
+            
+            let baseScore = flightDuration * 50;
+            const speedBonus = currentSpeed * 100;
+            const fallBonus = fallDuration * 75;
+            const damageMultiplier = 1 + (aircraft.damage / 100);
+            const altitudeBonus = (fallStartAltitude / MAX_ALTITUDE) * 1000;
+            
+            const totalCrashBonus = Math.floor((speedBonus + fallBonus + altitudeBonus) * damageMultiplier);
+            
+            crashImpactSpeed = Math.floor(currentSpeed);
+            return totalCrashBonus;
+        }
+
+        function checkCrash() {
+            if (aircraft.altitude <= 0) {
+                const currentSpeed = Math.sqrt(aircraft.velocityX ** 2 + aircraft.velocityY ** 2 + aircraft.velocityZ ** 2);
+                aircraft.damage = Math.min(100, Math.floor(currentSpeed * 5));
+                
+                const crashScore = calculateCrashScore();
+                totalScore += crashScore;
+                
+                gameState = GAME_STATE.CRASHED;
+                showCrashScreen(flightDuration, fallStartTime !== 0 ? (Date.now() - fallStartTime) / 1000 : 0, crashScore);
+                return true;
+            }
+            return false;
+        }
+
+        function updateFallTracking() {
+            if (aircraft.altitude < 2000 && aircraft.velocityZ < -5) {
+                if (fallStartTime === 0) {
+                    fallStartTime = Date.now();
+                    fallStartAltitude = aircraft.altitude;
+                }
+            } else {
+                fallStartTime = 0;
+            }
+        }
+
+        function showCrashScreen(flightTime, fallTime, crashBonus) {
+            document.getElementById('impactSpeed').textContent = crashImpactSpeed + ' mph';
+            document.getElementById('fallDuration').textContent = fallTime.toFixed(1) + 's';
+            document.getElementById('crashFlightTime').textContent = flightTime.toFixed(1) + 's';
+            document.getElementById('crashDamage').textContent = Math.floor(aircraft.damage) + '%';
+            document.getElementById('crashBonus').textContent = crashBonus;
+            document.getElementById('totalScore').textContent = totalScore;
+            
+            crashScreen.classList.remove('hidden');
+        }
+
+        function drawHUD() {
+            ctx.fillStyle = '#00FF00';
+            ctx.font = '14px Courier New';
+            ctx.fillText(`ALT: ${Math.floor(aircraft.altitude)} ft`, 10, 30);
+            
+            const speed = Math.sqrt(aircraft.velocityX ** 2 + aircraft.velocityY ** 2 + aircraft.velocityZ ** 2);
+            ctx.fillText(`SPD: ${Math.floor(speed)} mph`, 10, 50);
+            
+            ctx.fillText(`FUEL: ${Math.floor(aircraft.fuel)}%`, 10, 70);
+            ctx.fillText(`DMG: ${Math.floor(aircraft.damage)}%`, 10, 90);
+            
+            const flightTime = (Date.now() - flightStartTime) / 1000;
+            ctx.fillText(`TIME: ${flightTime.toFixed(1)}s`, 10, 110);
+            
+            ctx.strokeStyle = '#00FF00';
+            ctx.fillStyle = 'rgba(0, 255, 0, 0.5)';
+            ctx.fillRect(canvas.width - 120, 20, 100, 15);
+            ctx.fillStyle = '#00FF00';
+            ctx.fillRect(canvas.width - 120, 20, aircraft.throttle * 100, 15);
+            ctx.strokeRect(canvas.width - 120, 20, 100, 15);
+            ctx.fillText('THR', canvas.width - 130, 35);
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawWorld();
+            drawAircraft();
+            drawHUD();
+        }
+
+        function update() {
+            if (gameState !== GAME_STATE.FLYING) return;
+            
+            updateFlightPhysics();
+            updateFallTracking();
+            checkCrash();
+            
+            altitudeDisplay.textContent = Math.floor(aircraft.altitude) + ' ft';
+            speedDisplay.textContent = Math.floor(Math.sqrt(aircraft.velocityX ** 2 + aircraft.velocityY ** 2 + aircraft.velocityZ ** 2)) + ' mph';
+            fuelDisplay.textContent = Math.floor(aircraft.fuel) + '%';
+            damageDisplay.textContent = Math.floor(aircraft.damage) + '%';
+            flightTimeDisplay.textContent = Math.floor((Date.now() - flightStartTime) / 1000) + 's';
+            maxHeightDisplay.textContent = Math.floor(maxAltitude) + ' ft';
+            totalScoreDisplay.textContent = totalScore;
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function startFlight() {
+            gameState = GAME_STATE.FLYING;
+            startMenu.classList.add('hidden');
+            crashScreen.classList.add('hidden');
+            
+            flightStartTime = Date.now();
+            flightDuration = 0;
+            maxAltitude = aircraft.altitude;
+            maxSpeed = 0;
+            fallStartTime = 0;
+            fallStartAltitude = 0;
+            crashImpactSpeed = 0;
+            
+            aircraft.velocityX = 0;
+            aircraft.velocityY = 0;
+            aircraft.velocityZ = 0;
+            aircraft.pitch = 0;
+            aircraft.roll = 0;
+            aircraft.throttle = 0.3;
+            aircraft.fuel = 100;
+            aircraft.damage = 0;
+        }
+
+        function restartFlight() {
+            startFlight();
+        }
+
+        startBtn.addEventListener('click', startFlight);
+        restartBtn.addEventListener('click', restartFlight);
+
+        gameLoop();
+    </script>
+</body>
+</html>
