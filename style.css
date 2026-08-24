@@ -17,8 +17,11 @@ body {
 
 .container {
     position: relative;
+    width: 100%;
+    height: 100vh;
     display: flex;
-    gap: 20px;
+    justify-content: center;
+    align-items: center;
 }
 
 canvas {
@@ -26,6 +29,7 @@ canvas {
     background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 50%, #90EE90 100%);
     box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
     display: block;
+    position: absolute;
 }
 
 .ui-panel {
@@ -33,11 +37,15 @@ canvas {
     flex-direction: column;
     gap: 20px;
     min-width: 250px;
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    pointer-events: none;
 }
 
 .hud, .stats {
     border: 2px solid #00FF00;
-    background: rgba(0, 20, 40, 0.8);
+    background: rgba(0, 20, 40, 0.9);
     padding: 15px;
     box-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
 }
@@ -64,13 +72,78 @@ canvas {
     font-weight: bold;
 }
 
-.menu, .crash-screen {
+/* Start Menu - Instructions in Top Right */
+.start-menu {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    background: rgba(10, 14, 39, 0.95);
+    border: 3px solid #00FF00;
+    padding: 25px;
+    border-radius: 10px;
+    z-index: 100;
+    box-shadow: 0 0 30px rgba(0, 255, 0, 0.4);
+    max-width: 280px;
+}
+
+.instructions-box {
+    text-align: left;
+    font-size: 13px;
+    color: #ddd;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.instructions-box h3 {
+    color: #00FF00;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    font-size: 14px;
+    text-shadow: 0 0 5px #00FF00;
+}
+
+.instructions-box p {
+    margin: 6px 0;
+}
+
+/* Start Button - Centered */
+.start-button {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    background: rgba(10, 14, 39, 0.95);
-    border: 3px solid #00FF00;
+    background: linear-gradient(135deg, #00FF00 0%, #00CC00 100%);
+    color: #000;
+    border: 2px solid #00FF00;
+    padding: 20px 60px;
+    font-size: 28px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: bold;
+    font-family: 'Courier New', monospace;
+    text-transform: uppercase;
+    z-index: 99;
+    box-shadow: 0 0 40px rgba(0, 255, 0, 0.6);
+}
+
+.start-button:hover {
+    transform: translate(-50%, -50%) scale(1.1);
+    box-shadow: 0 0 60px rgba(0, 255, 0, 0.8);
+}
+
+.start-button:active {
+    transform: translate(-50%, -50%) scale(0.95);
+}
+
+/* Crash Screen */
+.crash-screen {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(10, 14, 39, 0.98);
+    border: 3px solid #FF4444;
     padding: 40px;
     border-radius: 10px;
     text-align: center;
@@ -80,25 +153,14 @@ canvas {
     align-items: center;
     gap: 20px;
     max-width: 500px;
-    box-shadow: 0 0 30px rgba(0, 255, 0, 0.4);
+    box-shadow: 0 0 30px rgba(255, 68, 68, 0.6);
 }
 
-.menu h1, .crash-screen h1 {
+.crash-screen h1 {
     font-size: 48px;
-    color: #00FF00;
-    text-shadow: 0 0 10px #00FF00;
+    color: #FF4444;
+    text-shadow: 0 0 10px #FF4444;
     margin-bottom: 20px;
-}
-
-.instructions {
-    text-align: left;
-    font-size: 14px;
-    color: #ddd;
-    line-height: 1.8;
-}
-
-.instructions p {
-    margin: 8px 0;
 }
 
 .crash-stats {
@@ -114,7 +176,7 @@ canvas {
     display: flex;
     justify-content: space-between;
     padding: 12px 0;
-    border-bottom: 1px solid rgba(0, 255, 0, 0.2);
+    border-bottom: 1px solid rgba(255, 68, 68, 0.2);
     font-size: 16px;
     color: #ddd;
 }
@@ -152,14 +214,6 @@ button:active {
     transform: scale(0.95);
 }
 
-.menu.hidden, .crash-screen.hidden {
+.start-menu.hidden, .crash-screen.hidden {
     display: none;
-}
-
-/* Crosshair for flight reference */
-.crosshair {
-    position: absolute;
-    width: 20px;
-    height: 20px;
-    pointer-events: none;
 }
