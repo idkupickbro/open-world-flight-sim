@@ -29,7 +29,8 @@ canvas {
     background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 50%, #90EE90 100%);
     box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
     display: block;
-    position: absolute;
+    max-width: 100%;
+    max-height: 100%;
 }
 
 .ui-panel {
@@ -41,11 +42,12 @@ canvas {
     right: 20px;
     top: 20px;
     pointer-events: none;
+    z-index: 50;
 }
 
 .hud, .stats {
     border: 2px solid #00FF00;
-    background: rgba(0, 20, 40, 0.9);
+    background: rgba(0, 20, 40, 0.95);
     padding: 15px;
     box-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
 }
@@ -74,10 +76,10 @@ canvas {
 
 /* Start Menu - Instructions in Top Right */
 .start-menu {
-    position: absolute;
+    position: fixed;
     top: 30px;
     right: 30px;
-    background: rgba(10, 14, 39, 0.95);
+    background: rgba(10, 14, 39, 0.98);
     border: 3px solid #00FF00;
     padding: 25px;
     border-radius: 10px;
@@ -108,7 +110,7 @@ canvas {
 
 /* Start Button - Centered */
 .start-button {
-    position: absolute;
+    position: fixed;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
@@ -125,6 +127,7 @@ canvas {
     text-transform: uppercase;
     z-index: 99;
     box-shadow: 0 0 40px rgba(0, 255, 0, 0.6);
+    pointer-events: auto;
 }
 
 .start-button:hover {
@@ -138,7 +141,7 @@ canvas {
 
 /* Crash Screen */
 .crash-screen {
-    position: absolute;
+    position: fixed;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
@@ -202,6 +205,7 @@ button {
     font-weight: bold;
     font-family: 'Courier New', monospace;
     text-transform: uppercase;
+    pointer-events: auto;
 }
 
 button:hover {
@@ -215,5 +219,5 @@ button:active {
 }
 
 .start-menu.hidden, .crash-screen.hidden {
-    display: none;
+    display: none !important;
 }
