@@ -1,7 +1,7 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
-const menu = document.getElementById('menu');
+const startMenu = document.getElementById('startMenu');
 const crashScreen = document.getElementById('crashScreen');
 const startBtn = document.getElementById('startBtn');
 const restartBtn = document.getElementById('restartBtn');
@@ -348,7 +348,7 @@ function gameLoop() {
 // Start flight
 function startFlight() {
     gameState = GAME_STATE.FLYING;
-    menu.classList.add('hidden');
+    startMenu.classList.add('hidden');
     crashScreen.classList.add('hidden');
     
     // Reset values
